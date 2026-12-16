@@ -133,7 +133,7 @@ The database schema is managed by TypeORM `synchronize` from the entities in `sr
 
 ```text
 src/
-  common/       JWT and terms-accepted guards, decorators
+  common/       JWT and terms-accepted guards, decorators, rate limiting, shared helpers
   constants/    Chains, DEX contracts, token addresses and ABIs
   database/     TypeORM entities (users, pools, app settings)
   modules/

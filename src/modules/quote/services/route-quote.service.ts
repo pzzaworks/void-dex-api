@@ -7,6 +7,7 @@ import {
   UNISWAP_V2_ROUTER_ABI,
   DEX_CONTRACTS,
 } from '../../../constants';
+import { errorMessage } from '../../../common/utils/error-message';
 
 /**
  * Quote result for a discovered route
@@ -108,8 +109,8 @@ export class RouteQuoteService {
         estimatedGas: route.estimatedGas,
         hopsData,
       };
-    } catch (error: any) {
-      this.logger.debug(`[RouteQuote] Route quote failed: ${error?.message?.slice(0, 100)}`);
+    } catch (error: unknown) {
+      this.logger.debug(`[RouteQuote] Route quote failed: ${errorMessage(error).slice(0, 100)}`);
       return null;
     }
   }

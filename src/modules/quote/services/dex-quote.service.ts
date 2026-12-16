@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PublicClient, formatUnits, encodePacked, concat } from 'viem';
+import { PublicClient, formatUnits } from 'viem';
 import {
   DEX_CONTRACTS,
   DEX_INFO,
@@ -8,6 +8,7 @@ import {
   V3_FEE_TIERS,
   TOKEN_ADDRESSES,
 } from '../../../constants';
+import { errorMessage } from '../../../common/utils/error-message';
 
 export interface DexQuoteResult {
   dexId: string;
@@ -337,10 +338,10 @@ export class DexQuoteService {
                   `[V3] Found multi-hop route: ${tokenIn} -> ${bridgeSymbol} -> ${tokenOut} = ${formatUnits(amountOut, toDecimals)}`,
                 );
               }
-            } catch (err: any) {
+            } catch (err: unknown) {
               // This combination doesn't work, try next
               this.logger.debug(
-                `[V3] Multi-hop ${bridgeSymbol} failed with fees ${fee1}/${fee2}: ${err?.message?.slice(0, 100)}`,
+                `[V3] Multi-hop ${bridgeSymbol} failed with fees ${fee1}/${fee2}: ${errorMessage(err).slice(0, 100)}`,
               );
               continue;
             }
@@ -353,8 +354,8 @@ export class DexQuoteService {
       }
 
       return bestResult;
-    } catch (error: any) {
-      this.logger.warn(`[V3] Multi-hop quote failed: ${error?.message}`);
+    } catch (error: unknown) {
+      this.logger.warn(`[V3] Multi-hop quote failed: ${errorMessage(error)}`);
       return null;
     }
   }

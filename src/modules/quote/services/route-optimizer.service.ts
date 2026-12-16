@@ -82,7 +82,7 @@ export class RouteOptimizerService {
     }
 
     // Calculate dynamic split based on output ratios
-    const dynamicSplit = this.calculateDynamicSplit(sortedQuotes, amountIn, fromDecimals);
+    const dynamicSplit = this.calculateDynamicSplit(sortedQuotes);
 
     // Compare single vs split
     const singleRoute = this.createSingleRoute(
@@ -121,8 +121,6 @@ export class RouteOptimizerService {
    */
   private calculateDynamicSplit(
     quotes: DexQuote[],
-    amountIn: bigint,
-    fromDecimals: number,
   ): Array<{ quote: DexQuote; percentage: number }> {
     const topQuotes = quotes.slice(0, this.MAX_SPLITS);
 
@@ -135,7 +133,7 @@ export class RouteOptimizerService {
     const rawPercentages = outputs.map((output) => (output / totalPotentialOutput) * 100);
 
     // Normalize to 100% and apply minimum threshold
-    let percentages = this.normalizePercentages(rawPercentages);
+    const percentages = this.normalizePercentages(rawPercentages);
 
     // Filter out DEXes below minimum threshold and pair with quotes
     const validSplits: Array<{ quote: DexQuote; percentage: number }> = [];

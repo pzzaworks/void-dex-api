@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { createPublicClient, http, PublicClient, getAddress } from 'viem';
+import { createPublicClient, http, PublicClient } from 'viem';
 import { PoolService } from './pool.service';
 import { CHAIN_CONFIG, getRpcUrl } from '../../constants';
+import { errorMessage } from '../../common/utils/error-message';
 
 /**
  * Factory addresses for Uniswap V3 on different chains
@@ -73,7 +74,7 @@ export class PoolDiscoveryService {
         const client = createPublicClient({ chain, transport: http(url) });
         this.providers.set(chainId, client as PublicClient);
         this.logger.log(`[Discovery] Provider ready for chain ${chainId}`);
-      } catch (error) {
+      } catch {
         this.logger.warn(`[Discovery] Failed to init provider for chain ${chainId}`);
       }
     }
@@ -144,9 +145,9 @@ export class PoolDiscoveryService {
           discoveredPools.push(poolAddress);
         }
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Multicall failed, skip this pair
-      this.logger.debug(`[Discovery] Multicall failed for pair: ${error.message}`);
+      this.logger.debug(`[Discovery] Multicall failed for pair: ${errorMessage(error)}`);
     }
 
     // Cache this pair as checked

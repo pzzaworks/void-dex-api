@@ -218,7 +218,6 @@ export class PathfinderService {
     chainId: number,
     tokenIn: string,
     tokenOut: string,
-    amountIn: bigint,
   ): Promise<DiscoveredRoute[]> {
     const graph = await this.liquidityGraphService.getGraph(chainId);
 

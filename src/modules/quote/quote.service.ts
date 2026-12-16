@@ -1,13 +1,12 @@
 import { Injectable, Logger, BadRequestException, NotFoundException } from '@nestjs/common';
 import { createPublicClient, http, parseUnits, formatUnits, PublicClient } from 'viem';
 import { TOKEN_ADDRESSES, getTokenDecimals, CHAIN_CONFIG, getRpcUrl } from '../../constants';
-import { DexQuoteService, DexQuoteResult } from './services/dex-quote.service';
-import { RouteOptimizerService, RouteStep } from './services/route-optimizer.service';
+import { DexQuoteService } from './services/dex-quote.service';
+import { RouteOptimizerService, RouteStep, OptimalRoute } from './services/route-optimizer.service';
 import { FeeCalculatorService, FeeBreakdown } from './services/fee-calculator.service';
 import { PriceService } from './services/price.service';
 import { PathfinderService } from './services/pathfinder.service';
 import { RouteQuoteService, RouteQuote } from './services/route-quote.service';
-import { PoolService } from '../pool/pool.service';
 
 export interface QuoteParams {
   chainId: number;
@@ -67,7 +66,7 @@ export class QuoteService {
         const client = createPublicClient({ chain, transport: http(url) });
         this.providers.set(chainId, client as PublicClient);
         this.logger.log(`Initialized provider for chain ${chainId}`);
-      } catch (error) {
+      } catch {
         this.logger.warn(`Failed to init provider for chain ${chainId}`);
       }
     }
@@ -116,7 +115,6 @@ export class QuoteService {
         amount,
         fromDecimals,
         toDecimals,
-        slippage,
       );
     }
 
@@ -295,7 +293,7 @@ export class QuoteService {
     const outputs = topQuotes.map((q) => Number(q.amountOut));
     const totalPotentialOutput = outputs.reduce((sum, o) => sum + o, 0);
 
-    let percentages = outputs.map((output) => (output / totalPotentialOutput) * 100);
+    const percentages = outputs.map((output) => (output / totalPotentialOutput) * 100);
 
     // Filter routes below minimum threshold
     const validSplits: Array<{ quote: RouteQuote; percentage: number }> = [];
@@ -475,7 +473,6 @@ export class QuoteService {
     desiredOutput: string,
     fromDecimals: number,
     toDecimals: number,
-    slippage: number,
   ): Promise<QuoteResponse> {
     const targetOutput = parseFloat(desiredOutput);
 
@@ -512,7 +509,7 @@ export class QuoteService {
     // Binary search to find the right input amount (max 5 iterations)
     let low = estimatedInput * 0.5;
     let high = estimatedInput * 2.0;
-    let bestQuote: { input: number; output: number; route: any } | null = null;
+    let bestQuote: { input: number; output: number; route: OptimalRoute } | null = null;
 
     for (let i = 0; i < 5; i++) {
       const mid = (low + high) / 2;
@@ -588,9 +585,6 @@ export class QuoteService {
       amountIn: bestQuote.input,
       estimatedGas: bestQuote.route.totalGas,
     });
-
-    // Calculate max input with slippage (for exactOutput, slippage means you might need to pay more)
-    const maxInput = bestQuote.input * (1 + slippage / 100);
 
     // Calculate exchange rate from swap data
     const swapRate = bestQuote.input > 0 ? bestQuote.output / bestQuote.input : 0;
