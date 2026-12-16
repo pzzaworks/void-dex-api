@@ -45,28 +45,6 @@ export class QuoteController {
     };
   }
 
-  // Temporary test endpoint without auth (remove in production)
-  @Get('test')
-  @ApiOperation({ summary: 'Test quote endpoint (no auth)' })
-  @ApiQuery({ name: 'chainId', required: true, type: Number })
-  @ApiQuery({ name: 'fromToken', required: true, type: String })
-  @ApiQuery({ name: 'toToken', required: true, type: String })
-  @ApiQuery({ name: 'amount', required: true, type: String })
-  async getTestQuote(
-    @Query('chainId') chainId: string,
-    @Query('fromToken') fromToken: string,
-    @Query('toToken') toToken: string,
-    @Query('amount') amount: string,
-  ) {
-    return this.quoteService.getQuote({
-      chainId: parseInt(chainId, 10),
-      fromToken,
-      toToken,
-      amount,
-      type: 'exactInput',
-    });
-  }
-
   @Get()
   @UseGuards(JwtAuthGuard, TermsAcceptedGuard)
   @ApiBearerAuth()
