@@ -10,18 +10,9 @@ export const CHAIN_CONFIG: Record<number, Chain> = {
 };
 
 export const PUBLIC_RPCS: Record<number, string[]> = {
-  1: [
-    'https://eth.llamarpc.com',
-    'https://ethereum.publicnode.com',
-    'https://1rpc.io/eth',
-  ],
-  137: [
-    'https://polygon-bor-rpc.publicnode.com',
-    'https://1rpc.io/matic',
-  ],
-  42161: [
-    'https://arbitrum-one.publicnode.com',
-  ],
+  1: ['https://eth.llamarpc.com', 'https://ethereum.publicnode.com', 'https://1rpc.io/eth'],
+  137: ['https://polygon-bor-rpc.publicnode.com', 'https://1rpc.io/matic'],
+  42161: ['https://arbitrum-one.publicnode.com'],
   56: [
     'https://bsc-dataseed.binance.org',
     'https://bsc-rpc.publicnode.com',

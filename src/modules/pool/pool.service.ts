@@ -30,11 +30,7 @@ export class PoolService {
   /**
    * Get all pools for a specific token pair (both directions)
    */
-  async getPoolsForPair(
-    chainId: number,
-    tokenA: string,
-    tokenB: string,
-  ): Promise<Pool[]> {
+  async getPoolsForPair(chainId: number, tokenA: string, tokenB: string): Promise<Pool[]> {
     const tokenALower = tokenA.toLowerCase();
     const tokenBLower = tokenB.toLowerCase();
 
@@ -60,10 +56,9 @@ export class PoolService {
       .createQueryBuilder('pool')
       .where('pool.chainId = :chainId', { chainId })
       .andWhere('pool.isActive = :isActive', { isActive: true })
-      .andWhere(
-        '(LOWER(pool.token0) = :token OR LOWER(pool.token1) = :token)',
-        { token: tokenLower },
-      )
+      .andWhere('(LOWER(pool.token0) = :token OR LOWER(pool.token1) = :token)', {
+        token: tokenLower,
+      })
       .getMany();
   }
 
@@ -160,10 +155,7 @@ export class PoolService {
   /**
    * Get pool by address
    */
-  async getPoolByAddress(
-    chainId: number,
-    poolAddress: string,
-  ): Promise<Pool | null> {
+  async getPoolByAddress(chainId: number, poolAddress: string): Promise<Pool | null> {
     return this.poolRepository.findOne({
       where: {
         chainId,

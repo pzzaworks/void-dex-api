@@ -1,7 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PublicClient, formatUnits } from 'viem';
 import { DiscoveredRoute, RouteHop } from './pathfinder.service';
-import { DEX_INFO, UNISWAP_V3_QUOTER_V2_ABI, UNISWAP_V2_ROUTER_ABI, DEX_CONTRACTS } from '../../../constants';
+import {
+  DEX_INFO,
+  UNISWAP_V3_QUOTER_V2_ABI,
+  UNISWAP_V2_ROUTER_ABI,
+  DEX_CONTRACTS,
+} from '../../../constants';
 
 /**
  * Quote result for a discovered route
@@ -44,7 +49,7 @@ export class RouteQuoteService {
     toDecimals: number,
   ): Promise<RouteQuote[]> {
     const quotePromises = routes.map((route) =>
-      this.getQuoteForRoute(chainId, provider, route, amountIn, toDecimals)
+      this.getQuoteForRoute(chainId, provider, route, amountIn, toDecimals),
     );
 
     const results = await Promise.all(quotePromises);
@@ -54,9 +59,7 @@ export class RouteQuoteService {
       .filter((q): q is RouteQuote => q !== null)
       .sort((a, b) => (b.amountOut > a.amountOut ? 1 : -1));
 
-    this.logger.log(
-      `[RouteQuote] Got ${validQuotes.length}/${routes.length} valid quotes`
-    );
+    this.logger.log(`[RouteQuote] Got ${validQuotes.length}/${routes.length} valid quotes`);
 
     return validQuotes;
   }
@@ -77,16 +80,11 @@ export class RouteQuoteService {
 
       // Simulate each hop
       for (const hop of route.hops) {
-        const hopQuote = await this.getHopQuote(
-          chainId,
-          provider,
-          hop,
-          currentAmount,
-        );
+        const hopQuote = await this.getHopQuote(chainId, provider, hop, currentAmount);
 
         if (!hopQuote) {
           this.logger.debug(
-            `[RouteQuote] Hop failed: ${hop.tokenIn.slice(0, 8)} -> ${hop.tokenOut.slice(0, 8)}`
+            `[RouteQuote] Hop failed: ${hop.tokenIn.slice(0, 8)} -> ${hop.tokenOut.slice(0, 8)}`,
           );
           return null;
         }
@@ -111,9 +109,7 @@ export class RouteQuoteService {
         hopsData,
       };
     } catch (error: any) {
-      this.logger.debug(
-        `[RouteQuote] Route quote failed: ${error?.message?.slice(0, 100)}`
-      );
+      this.logger.debug(`[RouteQuote] Route quote failed: ${error?.message?.slice(0, 100)}`);
       return null;
     }
   }
@@ -135,19 +131,9 @@ export class RouteQuoteService {
 
     try {
       if (dexInfo.type === 'amm_v3') {
-        return await this.getV3HopQuote(
-          provider,
-          dexContracts.quoter!,
-          hop,
-          amountIn,
-        );
+        return await this.getV3HopQuote(provider, dexContracts.quoter!, hop, amountIn);
       } else if (dexInfo.type === 'amm_v2') {
-        return await this.getV2HopQuote(
-          provider,
-          dexContracts.router,
-          hop,
-          amountIn,
-        );
+        return await this.getV2HopQuote(provider, dexContracts.router, hop, amountIn);
       }
       return null;
     } catch {
@@ -278,9 +264,7 @@ export class RouteQuoteService {
     });
 
     // Sort by output (we'd need token price to properly compare, for now just use raw output)
-    withNetOutput.sort((a, b) =>
-      b.quote.amountOut > a.quote.amountOut ? 1 : -1
-    );
+    withNetOutput.sort((a, b) => (b.quote.amountOut > a.quote.amountOut ? 1 : -1));
 
     return withNetOutput.slice(0, count).map((w) => w.quote);
   }

@@ -80,14 +80,24 @@ export class QuoteService {
   }
 
   async getQuote(params: QuoteParams): Promise<QuoteResponse> {
-    const { chainId, fromToken, toToken, fromTokenSymbol, toTokenSymbol, amount, slippage = 0.5, type = 'exactInput' } = params;
+    const {
+      chainId,
+      fromToken,
+      toToken,
+      fromTokenSymbol,
+      toTokenSymbol,
+      amount,
+      slippage = 0.5,
+      type = 'exactInput',
+    } = params;
 
     const provider = this.getProvider(chainId);
 
     // Resolve token addresses and symbols
     const fromTokenAddress = this.resolveTokenAddress(chainId, fromToken);
     const toTokenAddress = this.resolveTokenAddress(chainId, toToken);
-    const fromSymbol = fromTokenSymbol || this.getSymbolByAddress(chainId, fromTokenAddress) || fromToken;
+    const fromSymbol =
+      fromTokenSymbol || this.getSymbolByAddress(chainId, fromTokenAddress) || fromToken;
     const toSymbol = toTokenSymbol || this.getSymbolByAddress(chainId, toTokenAddress) || toToken;
 
     // Get decimals
@@ -149,8 +159,8 @@ export class QuoteService {
         if (splitResult) {
           this.logger.log(
             `[Quote] ${splitResult.isSplit ? 'Split' : 'Single'} route: ` +
-            `${splitResult.routes.map(r => `${r.percentage.toFixed(1)}% via ${r.quote.route.path.join('->')}`).join(', ')} ` +
-            `total output: ${splitResult.totalOutput}`
+              `${splitResult.routes.map((r) => `${r.percentage.toFixed(1)}% via ${r.quote.route.path.join('->')}`).join(', ')} ` +
+              `total output: ${splitResult.totalOutput}`,
           );
 
           // Build response from split result
@@ -182,7 +192,9 @@ export class QuoteService {
     );
 
     if (dexQuotes.length === 0) {
-      throw new NotFoundException(`No liquidity found for ${fromSymbol}/${toSymbol}. This trading pair may not have active pools on this network.`);
+      throw new NotFoundException(
+        `No liquidity found for ${fromSymbol}/${toSymbol}. This trading pair may not have active pools on this network.`,
+      );
     }
 
     // No external price validation needed - the swap rate IS the market rate
@@ -249,7 +261,13 @@ export class QuoteService {
     amountIn: bigint,
     fromDecimals: number,
     toDecimals: number,
-  ): { routes: Array<{ quote: RouteQuote; percentage: number }>; totalOutput: string; totalGas: number; avgPriceImpact: number; isSplit: boolean } | null {
+  ): {
+    routes: Array<{ quote: RouteQuote; percentage: number }>;
+    totalOutput: string;
+    totalGas: number;
+    avgPriceImpact: number;
+    isSplit: boolean;
+  } | null {
     if (quotes.length === 0) return null;
 
     // Sort by output (best first)
@@ -274,10 +292,10 @@ export class QuoteService {
 
     // Calculate split percentages based on output quality
     // Better output = higher percentage allocation
-    const outputs = topQuotes.map(q => Number(q.amountOut));
+    const outputs = topQuotes.map((q) => Number(q.amountOut));
     const totalPotentialOutput = outputs.reduce((sum, o) => sum + o, 0);
 
-    let percentages = outputs.map(output => (output / totalPotentialOutput) * 100);
+    let percentages = outputs.map((output) => (output / totalPotentialOutput) * 100);
 
     // Filter routes below minimum threshold
     const validSplits: Array<{ quote: RouteQuote; percentage: number }> = [];
@@ -300,7 +318,7 @@ export class QuoteService {
 
     // Normalize percentages to sum to 100
     const totalPercentage = validSplits.reduce((sum, s) => sum + s.percentage, 0);
-    validSplits.forEach(s => {
+    validSplits.forEach((s) => {
       s.percentage = Math.round((s.percentage / totalPercentage) * 10000) / 100; // 2 decimal places
     });
 
@@ -336,7 +354,7 @@ export class QuoteService {
     const splitThreshold = 1.001;
     if (splitOutput > singleOutput * splitThreshold) {
       this.logger.log(
-        `[Quote] Split routing is ${((splitOutput / singleOutput - 1) * 100).toFixed(2)}% better than single route`
+        `[Quote] Split routing is ${((splitOutput / singleOutput - 1) * 100).toFixed(2)}% better than single route`,
       );
       return {
         routes: validSplits,
@@ -366,7 +384,13 @@ export class QuoteService {
     fromSymbol: string,
     toSymbol: string,
     amount: string,
-    splitResult: { routes: Array<{ quote: RouteQuote; percentage: number }>; totalOutput: string; totalGas: number; avgPriceImpact: number; isSplit: boolean },
+    splitResult: {
+      routes: Array<{ quote: RouteQuote; percentage: number }>;
+      totalOutput: string;
+      totalGas: number;
+      avgPriceImpact: number;
+      isSplit: boolean;
+    },
     slippage: number,
   ): Promise<QuoteResponse> {
     const parsedAmount = parseFloat(amount);
@@ -472,7 +496,9 @@ export class QuoteService {
       );
 
       if (sampleQuotes.length > 0) {
-        const bestSample = sampleQuotes.reduce((best, q) => q.amountOut > best.amountOut ? q : best);
+        const bestSample = sampleQuotes.reduce((best, q) =>
+          q.amountOut > best.amountOut ? q : best,
+        );
         const sampleIn = Number(formatUnits(sampleAmount, fromDecimals));
         const sampleOut = Number(formatUnits(bestSample.amountOut, toDecimals));
         const sampleRate = sampleOut / sampleIn;
@@ -517,7 +543,10 @@ export class QuoteService {
         const output = parseFloat(route.totalOutput);
 
         // Save best result
-        if (!bestQuote || Math.abs(output - targetOutput) < Math.abs(bestQuote.output - targetOutput)) {
+        if (
+          !bestQuote ||
+          Math.abs(output - targetOutput) < Math.abs(bestQuote.output - targetOutput)
+        ) {
           bestQuote = { input: mid, output, route };
         }
 
@@ -543,11 +572,15 @@ export class QuoteService {
     }
 
     if (!bestQuote) {
-      throw new NotFoundException(`No liquidity found for the requested output amount of ${targetOutput} ${toSymbol}. Try a smaller amount or different pair.`);
+      throw new NotFoundException(
+        `No liquidity found for the requested output amount of ${targetOutput} ${toSymbol}. Try a smaller amount or different pair.`,
+      );
     }
 
     // Calculate fees
-    this.logger.log(`[Quote exactOutput] Calculating fees: fromToken=${fromSymbol}, amountIn=${bestQuote.input}, estimatedGas=${bestQuote.route.totalGas}`);
+    this.logger.log(
+      `[Quote exactOutput] Calculating fees: fromToken=${fromSymbol}, amountIn=${bestQuote.input}, estimatedGas=${bestQuote.route.totalGas}`,
+    );
     const fees = await this.feeCalculator.calculateFees({
       chainId,
       provider,
@@ -589,7 +622,8 @@ export class QuoteService {
     if (!addresses) throw new BadRequestException(`Chain ${chainId} is not supported`);
 
     const address = addresses[tokenOrAddress.toUpperCase()];
-    if (!address) throw new BadRequestException(`Token ${tokenOrAddress} not found on chain ${chainId}`);
+    if (!address)
+      throw new BadRequestException(`Token ${tokenOrAddress} not found on chain ${chainId}`);
 
     return address;
   }

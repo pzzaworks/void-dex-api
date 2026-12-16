@@ -10,16 +10,16 @@ import { PriceService } from './price.service';
  */
 export interface FeeBreakdown {
   // Broadcaster fee (always in WETH)
-  broadcasterFee: string;        // e.g., "0.001234 WETH"
-  broadcasterFeeWei: string;     // e.g., "1234000000000000" (for transaction building)
-  broadcasterFeeUsd: string;     // e.g., "$4.32"
+  broadcasterFee: string; // e.g., "0.001234 WETH"
+  broadcasterFeeWei: string; // e.g., "1234000000000000" (for transaction building)
+  broadcasterFeeUsd: string; // e.g., "$4.32"
 
   // VoidDex protocol fee (0.05% of input, converted to WETH)
-  voidDexFee: string;            // e.g., "0.000123 WETH"
+  voidDexFee: string; // e.g., "0.000123 WETH"
   voidDexFeeUsd: string;
 
   // Totals (all in WETH)
-  totalFeeWeth: string;          // e.g., "0.001357 WETH"
+  totalFeeWeth: string; // e.g., "0.001357 WETH"
   totalFeeUsd: string;
 
   // Legacy fields for backward compatibility
@@ -50,14 +50,18 @@ export class FeeCalculatorService {
   async calculateFees(params: FeeCalculationParams): Promise<FeeBreakdown> {
     const { chainId, provider, fromToken, amountIn, estimatedGas } = params;
 
-    this.logger.log(`[FeeCalculator] Input: chainId=${chainId}, fromToken=${fromToken}, amountIn=${amountIn}, estimatedGas=${estimatedGas}`);
+    this.logger.log(
+      `[FeeCalculator] Input: chainId=${chainId}, fromToken=${fromToken}, amountIn=${amountIn}, estimatedGas=${estimatedGas}`,
+    );
 
     // Get real gas price from network
     let gasPriceGwei: number;
     try {
       const gasPrice = await provider.getGasPrice();
       gasPriceGwei = Number(gasPrice) / 1e9;
-      this.logger.log(`[FeeCalculator] Gas price on chain ${chainId}: ${gasPriceGwei.toFixed(6)} gwei`);
+      this.logger.log(
+        `[FeeCalculator] Gas price on chain ${chainId}: ${gasPriceGwei.toFixed(6)} gwei`,
+      );
     } catch (error) {
       this.logger.error(`[FeeCalculator] Failed to get gas price: ${error}`);
       throw error;
@@ -71,11 +75,15 @@ export class FeeCalculatorService {
     // Use provided gas estimate, or fall back to minimum for display purposes
     let effectiveGas = estimatedGas;
     if (!estimatedGas || estimatedGas <= 0) {
-      this.logger.warn(`[FeeCalculator] Invalid gas estimate: ${estimatedGas}, using minimum: ${MINIMUM_RAILGUN_SWAP_GAS}`);
+      this.logger.warn(
+        `[FeeCalculator] Invalid gas estimate: ${estimatedGas}, using minimum: ${MINIMUM_RAILGUN_SWAP_GAS}`,
+      );
       effectiveGas = MINIMUM_RAILGUN_SWAP_GAS;
     } else if (estimatedGas < 100_000) {
       // If estimate seems too low (likely incomplete), use minimum
-      this.logger.warn(`[FeeCalculator] Gas estimate ${estimatedGas} seems too low, using minimum: ${MINIMUM_RAILGUN_SWAP_GAS}`);
+      this.logger.warn(
+        `[FeeCalculator] Gas estimate ${estimatedGas} seems too low, using minimum: ${MINIMUM_RAILGUN_SWAP_GAS}`,
+      );
       effectiveGas = MINIMUM_RAILGUN_SWAP_GAS;
     }
 
@@ -87,14 +95,17 @@ export class FeeCalculatorService {
 
     // WETH-Only: Broadcaster fee = gas cost + profit margin (in WETH)
     // This is what the broadcaster will charge
-    const broadcasterFeeWei = gasCostWei + (gasCostWei * BigInt(Math.round(this.BROADCASTER_PROFIT_MARGIN * 100))) / 100n;
+    const broadcasterFeeWei =
+      gasCostWei + (gasCostWei * BigInt(Math.round(this.BROADCASTER_PROFIT_MARGIN * 100))) / 100n;
     const broadcasterFeeEth = Number(broadcasterFeeWei) / 1e18;
 
     // Get prices
     const ethPrice = await this.priceService.getEthPrice(chainId, provider);
     const fromTokenPrice = await this.priceService.getTokenPrice(chainId, provider, fromToken);
 
-    this.logger.log(`[FeeCalculator] Prices: ETH=$${ethPrice.toFixed(2)}, ${fromToken}=$${fromTokenPrice.toFixed(2)}`);
+    this.logger.log(
+      `[FeeCalculator] Prices: ETH=$${ethPrice.toFixed(2)}, ${fromToken}=$${fromTokenPrice.toFixed(2)}`,
+    );
 
     const gasCostUsd = gasCostEth * ethPrice;
     const broadcasterFeeUsd = broadcasterFeeEth * ethPrice;
@@ -106,8 +117,12 @@ export class FeeCalculatorService {
     // Convert to WETH equivalent
     const voidDexFeeWeth = ethPrice > 0 ? voidDexFeeUsd / ethPrice : 0;
 
-    this.logger.log(`[FeeCalculator] Broadcaster Fee (WETH): ${broadcasterFeeEth.toFixed(8)} WETH ($${broadcasterFeeUsd.toFixed(2)})`);
-    this.logger.log(`[FeeCalculator] VoidDex Fee: ${voidDexFeeWeth.toFixed(8)} WETH ($${voidDexFeeUsd.toFixed(2)})`);
+    this.logger.log(
+      `[FeeCalculator] Broadcaster Fee (WETH): ${broadcasterFeeEth.toFixed(8)} WETH ($${broadcasterFeeUsd.toFixed(2)})`,
+    );
+    this.logger.log(
+      `[FeeCalculator] VoidDex Fee: ${voidDexFeeWeth.toFixed(8)} WETH ($${voidDexFeeUsd.toFixed(2)})`,
+    );
 
     // Total fees (all in WETH now)
     const totalFeeWeth = broadcasterFeeEth + voidDexFeeWeth;

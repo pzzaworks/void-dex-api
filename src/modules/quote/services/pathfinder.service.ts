@@ -65,11 +65,7 @@ export class PathfinderService {
    * Find all viable routes between two tokens
    * Uses modified BFS/DFS with depth limit (not true Dijkstra since we don't have accurate weights yet)
    */
-  async findRoutes(
-    chainId: number,
-    tokenIn: string,
-    tokenOut: string,
-  ): Promise<DiscoveredRoute[]> {
+  async findRoutes(chainId: number, tokenIn: string, tokenOut: string): Promise<DiscoveredRoute[]> {
     const tokenInLower = tokenIn.toLowerCase();
     const tokenOutLower = tokenOut.toLowerCase();
 
@@ -116,7 +112,7 @@ export class PathfinderService {
     const topRoutes = routes.slice(0, this.MAX_ROUTES);
 
     this.logger.log(
-      `[Pathfinder] Found ${routes.length} routes for ${tokenIn} -> ${tokenOut}, returning top ${topRoutes.length}`
+      `[Pathfinder] Found ${routes.length} routes for ${tokenIn} -> ${tokenOut}, returning top ${topRoutes.length}`,
     );
 
     return topRoutes;
@@ -229,8 +225,10 @@ export class PathfinderService {
     const tokenInLower = tokenIn.toLowerCase();
     const tokenOutLower = tokenOut.toLowerCase();
 
-    if (!this.liquidityGraphService.hasToken(graph, tokenInLower) ||
-        !this.liquidityGraphService.hasToken(graph, tokenOutLower)) {
+    if (
+      !this.liquidityGraphService.hasToken(graph, tokenInLower) ||
+      !this.liquidityGraphService.hasToken(graph, tokenOutLower)
+    ) {
       return [];
     }
 
@@ -238,9 +236,7 @@ export class PathfinderService {
 
     // Priority queue (min-heap simulation with array + sort)
     // Distance = inverse of liquidity (we want high liquidity)
-    const queue: QueueNode[] = [
-      { token: tokenInLower, path: [], distance: 0 },
-    ];
+    const queue: QueueNode[] = [{ token: tokenInLower, path: [], distance: 0 }];
 
     const visited = new Map<string, number>(); // token -> best distance to it
 
@@ -284,9 +280,8 @@ export class PathfinderService {
 
         // Calculate distance (lower = better)
         // Use negative log of liquidity so higher liquidity = lower distance
-        const liquidityScore = edge.liquidity > 0n
-          ? Math.log(Number(edge.liquidity) / 1e18 + 1)
-          : 0;
+        const liquidityScore =
+          edge.liquidity > 0n ? Math.log(Number(edge.liquidity) / 1e18 + 1) : 0;
         const newDistance = current.distance - liquidityScore + edge.fee * 100;
 
         if (nextToken === tokenOutLower) {
@@ -371,9 +366,7 @@ export class PathfinderService {
 
     // Discover all pairs - multicall + cache makes this fast
     await Promise.all(
-      pairsToCheck.map(([a, b]) =>
-        this.poolDiscoveryService.discoverPoolsForPair(chainId, a, b)
-      )
+      pairsToCheck.map(([a, b]) => this.poolDiscoveryService.discoverPoolsForPair(chainId, a, b)),
     );
   }
 
@@ -412,11 +405,14 @@ export class PathfinderService {
 
     // Also add any tokens we already have pools for in DB (they're known to work)
     const dbTokens = await this.poolService.getUniqueTokens(chainId);
-    for (const token of dbTokens.slice(0, 5)) { // Limit to 5 from DB
+    for (const token of dbTokens.slice(0, 5)) {
+      // Limit to 5 from DB
       const lower = token.toLowerCase();
-      if (!bridgeAddresses.includes(lower) &&
-          lower !== tokenIn.toLowerCase() &&
-          lower !== tokenOut.toLowerCase()) {
+      if (
+        !bridgeAddresses.includes(lower) &&
+        lower !== tokenIn.toLowerCase() &&
+        lower !== tokenOut.toLowerCase()
+      ) {
         bridgeAddresses.push(lower);
       }
     }

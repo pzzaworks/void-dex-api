@@ -37,7 +37,10 @@ export class AuthService {
   async verifySignature(
     message: string,
     signature: string,
-  ): Promise<{ accessToken: string; user: { id: string; walletAddress: string; termsAccepted: boolean } }> {
+  ): Promise<{
+    accessToken: string;
+    user: { id: string; walletAddress: string; termsAccepted: boolean };
+  }> {
     try {
       // Parse SIWE message
       const parsedMessage = this.parseSiweMessage(message);

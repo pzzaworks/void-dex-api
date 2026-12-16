@@ -114,7 +114,7 @@ export class LiquidityGraphService {
     }
 
     this.logger.log(
-      `[LiquidityGraph] Built graph for chain ${chainId}: ${pools.length} pools, ${tokens.size} tokens`
+      `[LiquidityGraph] Built graph for chain ${chainId}: ${pools.length} pools, ${tokens.size} tokens`,
     );
 
     return {

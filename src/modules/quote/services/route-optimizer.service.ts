@@ -71,15 +71,36 @@ export class RouteOptimizerService {
     // If only one quote or very small amount, use single DEX
     const amountInNum = Number(formatUnits(amountIn, fromDecimals));
     if (sortedQuotes.length === 1 || amountInNum < 100) {
-      return this.createSingleRoute(sortedQuotes[0], amountIn, fromDecimals, toDecimals, fromToken, toToken);
+      return this.createSingleRoute(
+        sortedQuotes[0],
+        amountIn,
+        fromDecimals,
+        toDecimals,
+        fromToken,
+        toToken,
+      );
     }
 
     // Calculate dynamic split based on output ratios
     const dynamicSplit = this.calculateDynamicSplit(sortedQuotes, amountIn, fromDecimals);
 
     // Compare single vs split
-    const singleRoute = this.createSingleRoute(sortedQuotes[0], amountIn, fromDecimals, toDecimals, fromToken, toToken);
-    const splitRoute = this.createSplitRoute(dynamicSplit, amountIn, fromDecimals, toDecimals, fromToken, toToken);
+    const singleRoute = this.createSingleRoute(
+      sortedQuotes[0],
+      amountIn,
+      fromDecimals,
+      toDecimals,
+      fromToken,
+      toToken,
+    );
+    const splitRoute = this.createSplitRoute(
+      dynamicSplit,
+      amountIn,
+      fromDecimals,
+      toDecimals,
+      fromToken,
+      toToken,
+    );
 
     // Choose better output (accounting for extra gas in split)
     const singleOutput = parseFloat(singleRoute.totalOutput);
@@ -170,7 +191,9 @@ export class RouteOptimizerService {
     if (quote.isMultiHop && quote.pathEncoded) {
       // Multi-hop: use encoded path
       dexData = this.encodeV3MultiHopDexData(quote.pathEncoded);
-      this.logger.log(`[RouteOptimizer] Using multi-hop route with path: ${quote.path?.join(' -> ')}`);
+      this.logger.log(
+        `[RouteOptimizer] Using multi-hop route with path: ${quote.path?.join(' -> ')}`,
+      );
     } else if (quote.feeTier) {
       // Single-hop: use fee tier
       dexData = this.encodeV3DexData(quote.feeTier);
@@ -220,9 +243,7 @@ export class RouteOptimizerService {
       const splitAmountOut = (quote.amountOut * BigInt(Math.round(percentage * 100))) / 10000n;
 
       // Generate dexData for the swap (V3 format: isMultiHop, encodedFee)
-      const dexData = quote.feeTier
-        ? this.encodeV3DexData(quote.feeTier)
-        : undefined;
+      const dexData = quote.feeTier ? this.encodeV3DexData(quote.feeTier) : undefined;
 
       steps.push({
         dexId: quote.dexId,
@@ -269,16 +290,10 @@ export class RouteOptimizerService {
    */
   private encodeV3DexData(feeTier: number): string {
     // Encode the fee tier as bytes
-    const feeEncoded = encodeAbiParameters(
-      [{ type: 'uint24' }],
-      [feeTier],
-    );
+    const feeEncoded = encodeAbiParameters([{ type: 'uint24' }], [feeTier]);
 
     // Encode the full dexData: (isMultiHop=false, feeEncoded)
-    const dexData = encodeAbiParameters(
-      [{ type: 'bool' }, { type: 'bytes' }],
-      [false, feeEncoded],
-    );
+    const dexData = encodeAbiParameters([{ type: 'bool' }, { type: 'bytes' }], [false, feeEncoded]);
 
     return dexData;
   }

@@ -242,6 +242,6 @@ export function getAllTokenAddresses(chainId: number): string[] {
   if (!chainTokens) return [];
 
   return Object.values(chainTokens).filter(
-    addr => addr !== '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
+    (addr) => addr !== '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
   );
 }

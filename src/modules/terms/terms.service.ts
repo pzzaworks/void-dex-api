@@ -94,8 +94,7 @@ Timestamp: ${timestamp}`;
   }
 
   private generateNonce(): string {
-    const chars =
-      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let nonce = '';
     for (let i = 0; i < 32; i++) {
       nonce += chars.charAt(Math.floor(Math.random() * chars.length));

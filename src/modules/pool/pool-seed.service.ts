@@ -93,7 +93,9 @@ export class PoolSeedService implements OnModuleInit {
     for (const pool of knownPools) {
       try {
         await this.poolService.upsertPool(pool);
-        this.logger.log(`[PoolSeed] Added pool ${pool.poolAddress.slice(0, 10)}... (${pool.dexId})`);
+        this.logger.log(
+          `[PoolSeed] Added pool ${pool.poolAddress.slice(0, 10)}... (${pool.dexId})`,
+        );
       } catch (error) {
         this.logger.warn(`[PoolSeed] Failed to add pool: ${error.message}`);
       }

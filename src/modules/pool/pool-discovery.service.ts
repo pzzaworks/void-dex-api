@@ -84,11 +84,7 @@ export class PoolDiscoveryService {
    * Checks all fee tiers and saves found pools to DB
    * Uses cache to avoid repeated RPC calls
    */
-  async discoverPoolsForPair(
-    chainId: number,
-    tokenA: string,
-    tokenB: string,
-  ): Promise<string[]> {
+  async discoverPoolsForPair(chainId: number, tokenA: string, tokenB: string): Promise<string[]> {
     const pairKey = this.getPairKey(chainId, tokenA, tokenB);
 
     // Check cache first - avoid repeated RPC calls
@@ -96,7 +92,7 @@ export class PoolDiscoveryService {
     if (lastChecked && Date.now() - lastChecked < this.CACHE_TTL) {
       // Already checked recently, return pools from DB
       const pools = await this.poolService.getPoolsForPair(chainId, tokenA, tokenB);
-      return pools.map(p => p.poolAddress);
+      return pools.map((p) => p.poolAddress);
     }
 
     const provider = this.providers.get(chainId);
@@ -111,7 +107,7 @@ export class PoolDiscoveryService {
     // Use multicall to batch all fee tier checks into ONE RPC call
     try {
       const results = await provider.multicall({
-        contracts: V3_FEE_TIERS.map(fee => ({
+        contracts: V3_FEE_TIERS.map((fee) => ({
           address: factoryAddress as `0x${string}`,
           abi: FACTORY_ABI,
           functionName: 'getPool',
@@ -141,7 +137,7 @@ export class PoolDiscoveryService {
             });
 
             this.logger.log(
-              `[Discovery] Found pool: ${poolAddress.slice(0, 10)}... (fee: ${fee / 10000}%)`
+              `[Discovery] Found pool: ${poolAddress.slice(0, 10)}... (fee: ${fee / 10000}%)`,
             );
           }
 
@@ -163,11 +159,7 @@ export class PoolDiscoveryService {
    * Ensure pools exist for a token pair
    * Called by quote service before getting quotes
    */
-  async ensurePoolsForPair(
-    chainId: number,
-    tokenA: string,
-    tokenB: string,
-  ): Promise<number> {
+  async ensurePoolsForPair(chainId: number, tokenA: string, tokenB: string): Promise<number> {
     // First check DB
     const existingPools = await this.poolService.getPoolsForPair(chainId, tokenA, tokenB);
 
@@ -184,10 +176,7 @@ export class PoolDiscoveryService {
   /**
    * Discover pools for multiple token pairs (for graph building)
    */
-  async discoverPoolsForTokens(
-    chainId: number,
-    tokens: string[],
-  ): Promise<number> {
+  async discoverPoolsForTokens(chainId: number, tokens: string[]): Promise<number> {
     let totalDiscovered = 0;
 
     // Generate all unique pairs

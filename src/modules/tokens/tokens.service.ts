@@ -208,13 +208,23 @@ const TOKEN_METADATA: Record<string, Omit<Token, 'address'>> = {
 
   // Liquid staking
   frxETH: { symbol: 'frxETH', name: 'Frax Ether', decimals: 18, logo: '/tokens/FRXETH.svg' },
-  sfrxETH: { symbol: 'sfrxETH', name: 'Staked Frax Ether', decimals: 18, logo: '/tokens/SFRXETH.svg' },
+  sfrxETH: {
+    symbol: 'sfrxETH',
+    name: 'Staked Frax Ether',
+    decimals: 18,
+    logo: '/tokens/SFRXETH.svg',
+  },
   stMATIC: { symbol: 'stMATIC', name: 'Staked MATIC', decimals: 18, logo: '/tokens/STMATIC.svg' },
   MaticX: { symbol: 'MaticX', name: 'Stader MaticX', decimals: 18, logo: '/tokens/MATICX.svg' },
 
   // Meme tokens extended
   FLOKI: { symbol: 'FLOKI', name: 'Floki Inu', decimals: 9, logo: '/tokens/FLOKI.svg' },
-  BABYDOGE: { symbol: 'BABYDOGE', name: 'Baby Doge Coin', decimals: 9, logo: '/tokens/BABYDOGE.svg' },
+  BABYDOGE: {
+    symbol: 'BABYDOGE',
+    name: 'Baby Doge Coin',
+    decimals: 9,
+    logo: '/tokens/BABYDOGE.svg',
+  },
 
   // BSC specific
   XVS: { symbol: 'XVS', name: 'Venus', decimals: 18, logo: '/tokens/XVS.svg' },

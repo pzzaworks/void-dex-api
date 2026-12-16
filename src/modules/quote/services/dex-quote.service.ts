@@ -177,7 +177,7 @@ export class DexQuoteService {
       // Log results for debugging
       this.logger.log(
         `[V3] Quote results - Single-hop: ${singleHopResult ? formatUnits(singleHopResult.amountOut, toDecimals) : 'N/A'}, ` +
-        `Multi-hop: ${multiHopResult ? formatUnits(multiHopResult.amountOut, toDecimals) : 'N/A'}`
+          `Multi-hop: ${multiHopResult ? formatUnits(multiHopResult.amountOut, toDecimals) : 'N/A'}`,
       );
 
       // Return the best result
@@ -191,7 +191,7 @@ export class DexQuoteService {
       // Compare and return better quote
       if (multiHopResult.amountOut > singleHopResult.amountOut) {
         this.logger.log(
-          `[V3] Multi-hop route is better: ${formatUnits(multiHopResult.amountOut, toDecimals)} vs ${formatUnits(singleHopResult.amountOut, toDecimals)}`
+          `[V3] Multi-hop route is better: ${formatUnits(multiHopResult.amountOut, toDecimals)} vs ${formatUnits(singleHopResult.amountOut, toDecimals)}`,
         );
         return multiHopResult;
       }
@@ -281,7 +281,9 @@ export class DexQuoteService {
       const bridgeTokenSymbols = BRIDGE_TOKENS[chainId] || [];
       const chainTokens = TOKEN_ADDRESSES[chainId] || {};
 
-      this.logger.log(`[V3] Trying multi-hop routes through bridge tokens: ${bridgeTokenSymbols.join(', ')}`);
+      this.logger.log(
+        `[V3] Trying multi-hop routes through bridge tokens: ${bridgeTokenSymbols.join(', ')}`,
+      );
 
       let bestResult: DexQuoteResult | null = null;
 
@@ -306,10 +308,7 @@ export class DexQuoteService {
           for (const fee2 of V3_FEE_TIERS) {
             try {
               // Encode the path: tokenIn -> bridgeToken -> tokenOut
-              const path = this.encodeV3Path(
-                [tokenIn, bridgeAddress, tokenOut],
-                [fee1, fee2],
-              );
+              const path = this.encodeV3Path([tokenIn, bridgeAddress, tokenOut], [fee1, fee2]);
 
               const result = await provider.readContract({
                 address: quoterAddress as `0x${string}`,
@@ -335,12 +334,14 @@ export class DexQuoteService {
                 };
 
                 this.logger.debug(
-                  `[V3] Found multi-hop route: ${tokenIn} -> ${bridgeSymbol} -> ${tokenOut} = ${formatUnits(amountOut, toDecimals)}`
+                  `[V3] Found multi-hop route: ${tokenIn} -> ${bridgeSymbol} -> ${tokenOut} = ${formatUnits(amountOut, toDecimals)}`,
                 );
               }
             } catch (err: any) {
               // This combination doesn't work, try next
-              this.logger.debug(`[V3] Multi-hop ${bridgeSymbol} failed with fees ${fee1}/${fee2}: ${err?.message?.slice(0, 100)}`);
+              this.logger.debug(
+                `[V3] Multi-hop ${bridgeSymbol} failed with fees ${fee1}/${fee2}: ${err?.message?.slice(0, 100)}`,
+              );
               continue;
             }
           }
@@ -423,7 +424,7 @@ export class DexQuoteService {
 
       if (multiHopResult.amountOut > singleHopResult.amountOut) {
         this.logger.log(
-          `[V2] Multi-hop route is better: ${formatUnits(multiHopResult.amountOut, toDecimals)} vs ${formatUnits(singleHopResult.amountOut, toDecimals)}`
+          `[V2] Multi-hop route is better: ${formatUnits(multiHopResult.amountOut, toDecimals)} vs ${formatUnits(singleHopResult.amountOut, toDecimals)}`,
         );
         return multiHopResult;
       }
@@ -528,7 +529,7 @@ export class DexQuoteService {
             };
 
             this.logger.debug(
-              `[V2] Found multi-hop route: ${tokenIn} -> ${bridgeSymbol} -> ${tokenOut} = ${formatUnits(amountOut, toDecimals)}`
+              `[V2] Found multi-hop route: ${tokenIn} -> ${bridgeSymbol} -> ${tokenOut} = ${formatUnits(amountOut, toDecimals)}`,
             );
           }
         } catch {
@@ -541,5 +542,4 @@ export class DexQuoteService {
       return null;
     }
   }
-
 }
