@@ -3,47 +3,11 @@ import { ApiTags, ApiOperation, ApiQuery, ApiBearerAuth } from '@nestjs/swagger'
 import { QuoteService } from './quote.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { TermsAcceptedGuard } from '../../common/guards/terms-accepted.guard';
-import { PathfinderService } from './services/pathfinder.service';
 
 @ApiTags('quote')
 @Controller('quote')
 export class QuoteController {
-  constructor(
-    private readonly quoteService: QuoteService,
-    private readonly pathfinderService: PathfinderService,
-  ) {}
-
-  // Test endpoint for route discovery (no auth)
-  @Get('routes')
-  @ApiOperation({ summary: 'Discover all possible routes between tokens' })
-  @ApiQuery({ name: 'chainId', required: true, type: Number })
-  @ApiQuery({ name: 'fromToken', required: true, type: String })
-  @ApiQuery({ name: 'toToken', required: true, type: String })
-  async getRoutes(
-    @Query('chainId') chainId: string,
-    @Query('fromToken') fromToken: string,
-    @Query('toToken') toToken: string,
-  ) {
-    const routes = await this.pathfinderService.findRoutes(
-      parseInt(chainId, 10),
-      fromToken,
-      toToken,
-    );
-
-    return {
-      chainId: parseInt(chainId, 10),
-      fromToken,
-      toToken,
-      routeCount: routes.length,
-      routes: routes.map((route) => ({
-        path: route.path,
-        hops: route.totalHops,
-        estimatedGas: route.estimatedGas,
-        dexes: route.hops.map((h) => h.dexId),
-        pools: route.hops.map((h) => h.poolAddress),
-      })),
-    };
-  }
+  constructor(private readonly quoteService: QuoteService) {}
 
   @Get()
   @UseGuards(JwtAuthGuard, TermsAcceptedGuard)

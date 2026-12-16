@@ -9,7 +9,6 @@ import { AuthService } from '../auth/auth.service';
 import { JwtStrategy } from '../auth/strategies/jwt.strategy';
 import { QuoteController } from './quote.controller';
 import { QuoteParams, QuoteService } from './quote.service';
-import { PathfinderService } from './services/pathfinder.service';
 
 // Test-only signing key, never used outside this spec.
 const JWT_SECRET = 'quote-controller-spec-signing-key';
@@ -56,7 +55,6 @@ describe('QuoteController', () => {
           useValue: { validateUser: async (id: string) => users.get(id) ?? null },
         },
         { provide: QuoteService, useValue: { getQuote } },
-        { provide: PathfinderService, useValue: { findRoutes: async () => [] } },
       ],
     }).compile();
 
@@ -77,6 +75,13 @@ describe('QuoteController', () => {
 
   it('no longer serves the unauthenticated test quote route', async () => {
     const res = await fetch(`${baseUrl}/quote/test?${QUOTE_QUERY}`);
+
+    expect(res.status).toBe(404);
+    expect(getQuote).not.toHaveBeenCalled();
+  });
+
+  it('no longer serves the unauthenticated route discovery endpoint', async () => {
+    const res = await fetch(`${baseUrl}/quote/routes?${QUOTE_QUERY}`);
 
     expect(res.status).toBe(404);
     expect(getQuote).not.toHaveBeenCalled();

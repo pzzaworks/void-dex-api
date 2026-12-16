@@ -62,7 +62,6 @@ Every route except `/api/health` is rate limited to 100 requests per minute per 
 | GET | `/api/terms/status`, `/api/terms/message` | JWT | Terms acceptance status and the message to sign |
 | POST | `/api/terms/accept` | JWT | Accept the terms |
 | GET | `/api/quote?chainId=&fromToken=&toToken=&amount=` | JWT + terms | Swap quote with optimal route. Optional `slippage` and `type` (`exactInput` or `exactOutput`). |
-| GET | `/api/quote/routes?chainId=&fromToken=&toToken=` | - | All discovered routes between two tokens |
 | GET | `/api/tokens?chainId=` | - | Paginated token list (`page`, `limit`, `search`) |
 | GET | `/api/tokens/native?chainId=`, `/api/tokens/chains`, `/api/tokens/:symbolOrAddress?chainId=` | - | Native token, supported chains, single token |
 | GET | `/api/protocols/dex`, `/api/protocols/dex/active`, `/api/protocols/dex/chain/:chainId` | - | DEX protocol information |
@@ -73,8 +72,8 @@ Every route except `/api/health` is rate limited to 100 requests per minute per 
 Example:
 
 ```bash
-# Routes between Sepolia WETH and USDC (addresses from src/constants/token-addresses.ts)
-curl "http://localhost:3013/api/quote/routes?chainId=11155111&fromToken=0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14&toToken=0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+# First page of tokens on Sepolia
+curl "http://localhost:3013/api/tokens?chainId=11155111&limit=10"
 ```
 
 ## Requirements
