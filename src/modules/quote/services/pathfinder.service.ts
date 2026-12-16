@@ -94,7 +94,9 @@ export class PathfinderService {
     }
 
     const routes: DiscoveredRoute[] = [];
-    const visited = new Set<string>(); // Prevent cycles within a path
+    // Tokens already on the current path. The input token is on it from the
+    // start, so no route can loop back through it (A -> X -> A -> B).
+    const visited = new Set<string>([tokenInLower]);
 
     // BFS with depth limit
     this.findRoutesRecursive(
