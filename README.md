@@ -51,6 +51,8 @@ The VoidDex router addresses (`VOIDDEX_ROUTER`) match the Sepolia deployment doc
 
 All routes are served under the `/api` prefix. Interactive Swagger docs are available at `http://localhost:3013/docs` while the server runs.
 
+Every route except `/api/health` is rate limited to 100 requests per minute per client IP. Requests over the limit get `429 Too Many Requests`. Behind a reverse proxy, set `TRUST_PROXY` (see [Configuration](#configuration)) so the limit applies to the real client IP instead of the proxy.
+
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/api/health` | - | Health check |
@@ -86,7 +88,7 @@ curl "http://localhost:3013/api/quote/routes?chainId=11155111&fromToken=0xfFf997
 ```bash
 git clone https://github.com/pzzaworks/void-dex-api.git
 cd void-dex-api
-npm install
+npm ci
 ```
 
 Create a `.env` file (see [Configuration](#configuration)) with at least `DATABASE_URL` and `JWT_SECRET`, then start the server:
@@ -108,6 +110,9 @@ The API listens on [http://localhost:3013](http://localhost:3013). `npm run dev`
 | `CORS_ORIGIN` | No | Comma-separated allowed origins. Default `http://localhost:3012` and `http://127.0.0.1:3012` (the app's dev server). |
 | `NODE_ENV` | No | `production` disables automatic schema sync and query logging. |
 | `DB_SYNCHRONIZE` | No | Set to `true` to force schema sync in production. |
+| `TRUST_PROXY` | No | Set when the API runs behind a reverse proxy: the number of proxy hops (for example `1`) or the proxy addresses (for example `loopback, 172.16.0.0/12`). Leave unset when clients connect directly. `true` is rejected because it lets clients spoof their IP. |
+
+The database schema is managed by TypeORM `synchronize` from the entities in `src/database/entities`; there are no migrations.
 
 [`.env.production.example`](.env.production.example) is the template for production.
 
@@ -119,6 +124,9 @@ The API listens on [http://localhost:3013](http://localhost:3013). `npm run dev`
 | `npm run start:debug` | Start in watch mode with the debugger |
 | `npm run build` | Compile to `dist/` |
 | `npm run start:prod` | Run the compiled build |
+| `npm test` | Run the Jest tests (`src/**/*.spec.ts`) |
+| `npm run test:watch` | Run the tests in watch mode |
+| `npm run test:cov` | Run the tests with coverage |
 | `npm run lint` | Run ESLint with `--fix` |
 | `npm run format` | Format `src/` with Prettier |
 
@@ -143,11 +151,10 @@ src/
 
 ## Deployment
 
-The [`Dockerfile`](Dockerfile) builds the API and runs `node dist/main.js` on port 3013. [`docker-compose.yml`](docker-compose.yml) runs the image with `.env.production` on an external `voiddex-network` Docker network shared with the app. The image installs dependencies with `npm ci`, and `package-lock.json` is gitignored, so generate it with `npm install` before building.
+The [`Dockerfile`](Dockerfile) installs dependencies from `package-lock.json` with `npm ci`, builds the API and runs `node dist/main.js` on port 3013, with a container health check on `/api/health`. [`docker-compose.yml`](docker-compose.yml) runs the image with `.env.production` on an external `voiddex-network` Docker network shared with the app. If a reverse proxy terminates TLS in front of the container, set `TRUST_PROXY` in `.env.production`.
 
 ```bash
 cp .env.production.example .env.production   # then fill in the values
-npm install                                   # creates package-lock.json for npm ci
 docker build -t voiddex-api:latest .
 docker network create voiddex-network         # once
 docker compose up -d
@@ -160,11 +167,11 @@ docker compose up -d
 
 ## Contributing
 
-Contributions are welcome. For larger changes, open an issue or a discussion first. Before opening a pull request, run `npm run lint` and `npm run build`. Frontend and contract changes belong in [void-dex-app](https://github.com/pzzaworks/void-dex-app) and [void-dex-contracts](https://github.com/pzzaworks/void-dex-contracts).
+Contributions are welcome. For larger changes, open an issue or a discussion first. Before opening a pull request, run `npm run lint`, `npm test` and `npm run build`. Frontend and contract changes belong in [void-dex-app](https://github.com/pzzaworks/void-dex-app) and [void-dex-contracts](https://github.com/pzzaworks/void-dex-contracts).
 
 ## Security
 
-VoidDex is a testnet project and should not be used with real funds. Please do not report security issues in public issues or discussions; contact the maintainers privately through the [pzzaworks GitHub profile](https://github.com/pzzaworks) instead.
+VoidDex is a testnet project and should not be used with real funds. Please do not report security issues in public issues or discussions. Report them privately through [GitHub private vulnerability reporting](https://github.com/pzzaworks/void-dex-api/security/advisories/new) instead.
 
 ## License
 
